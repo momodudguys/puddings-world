@@ -54,7 +54,7 @@ void main(){
   vec2 g=vec2(cos(p.x*3.+t*1.3)+cos(p.x*5.7-p.y*4.1+t*1.9)*.5+cos(p.y*8.+t*2.3)*.25,cos(p.y*3.2+t*1.1)+cos(p.y*5.1+p.x*3.7-t*1.7)*.5+cos(p.x*7.+t*2.1)*.25);
   vec2 cell=floor(vW.xz*1.6);vec2 f=fract(vW.xz*1.6)-.5;float ph=fract(t*.8+h21(cell));
   vec2 c=(vec2(h21(cell+3.),h21(cell+7.))-.5)*.5;float rr=ph*.55;
-  float ring=smoothstep(.05,0.,abs(length(f-c)-rr))*(1.-ph)*uRain;
+  float ring=(1.-smoothstep(0.,.05,abs(length(f-c)-rr)))*(1.-ph)*uRain;
   vec3 n=normalize(vec3(g.x*uRip+ring*.6,1.,g.y*uRip+ring*.6));
   vec3 V=normalize(cameraPosition-vW);
   float fr=mix(.04,1.,pow(1.-max(dot(n,V),0.),3.));
