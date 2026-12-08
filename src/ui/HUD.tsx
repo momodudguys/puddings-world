@@ -104,9 +104,11 @@ export default function HUD() {
       <h4>Camera sensitivity</h4><input type="range" min=".5" max="2" step=".1" value={s.sens} onChange={e => s.set({sens: +e.target.value})} />
       <h4>Emotes</h4><div className="row"><button onClick={() => { doEmote('wave'); s.set({menu: false}) }}>Wave (1)</button><button onClick={() => { doEmote('dance'); s.set({menu: false}) }}>Dance (2)</button></div>
       <p className="small">{s.visited.length} places visited · progress saves automatically</p></div>}
+    <div className="stack">
     {s.line && <div className="panel speech"><div className="who">{s.who}{s.who === 'Pudding' && <em>{s.mood}</em>}</div>{s.line}</div>}
     {n && s.fade === 'none' && !s.letter && <div className="panel prompt"><b>{n.name}</b><span>{n.desc}</span>
       {can ? <div className="keys">{!isTouch && <><span><kbd>E</kbd>{n.label || 'Enter'}</span>{n.act2 && <span><kbd>F</kbd>{n.label2 || 'Do'}</span>}</>}</div> : <em>Sealed — not built yet</em>}</div>}
+    </div>
     {isTouch && <><Joystick /><button className="act jump" onPointerDown={() => { input.jump = true }} onPointerUp={() => { input.jump = false }} onPointerCancel={() => { input.jump = false }} onPointerLeave={() => { input.jump = false }}>Jump</button>
       {can && <button className="act enter" onPointerDown={interact}>{n?.label || 'Enter'}</button>}{can && n?.act2 && <button className="act second" onPointerDown={interact2}>{n.label2 || 'Do'}</button>}</>}
     {!isTouch && <div className="hint">WASD move · Shift run · Space jump · drag to look · scroll to zoom · E interact · M map · J journal · Esc menu</div>}
