@@ -13,7 +13,7 @@ void main(){
   vec2 p=vec2(vP.x/uSize.x,(vP.y-uSize.y*.5)/(uSize.y*.5));
   float r=length(p*vec2(1.,.75)),a=atan(p.y,p.x);
   float s1=sin(a*3.+r*9.-uTime*3.)*.5+.5,s2=sin(a*5.-r*14.+uTime*2.2)*.5+.5;
-  float edge=smoothstep(1.05,.5,r),core=smoothstep(.55,0.,r);
+  float edge=1.-smoothstep(.5,1.05,r),core=1.-smoothstep(0.,.55,r);
   vec3 c=uCol*(.45+.75*s1*.6+.5*s2*.4)+vec3(1.,.95,.82)*core*.85;
   float al=edge*(.3+.45*s1)*uOpen;
   gl_FragColor=vec4(c*uPow,al);
