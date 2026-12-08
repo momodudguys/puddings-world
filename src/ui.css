@@ -60,3 +60,9 @@ kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 
 .act{position:absolute;pointer-events:auto;border:1px solid rgba(255,255,255,.22);border-radius:50%;width:72px;height:72px;background:var(--glass);backdrop-filter:blur(8px);color:var(--ink);font:600 13px Inter,sans-serif}
 .jump{right:max(24px,env(safe-area-inset-right));bottom:max(34px,env(safe-area-inset-bottom))}.enter{right:max(104px,calc(env(safe-area-inset-right) + 90px));bottom:max(60px,env(safe-area-inset-bottom));background:rgba(243,197,107,.85);color:#1a1405}.second{right:max(24px,env(safe-area-inset-right));bottom:max(116px,calc(env(safe-area-inset-bottom) + 100px))}
 @media(max-width:640px){.top{max-width:calc(100vw - 190px);gap:8px;font-size:12px}.speech{bottom:176px}.prompt{bottom:176px}}
+
+/* Speech bubble + interaction prompt share one bottom-centre column so they can never overlap */
+.stack{position:absolute;left:50%;transform:translateX(-50%);bottom:max(24px,calc(env(safe-area-inset-bottom) + 18px));display:flex;flex-direction:column;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 32px);pointer-events:none}
+.stack .speech,.stack .prompt{position:static;transform:none;bottom:auto;animation:rise2 .3s ease}
+@keyframes rise2{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:640px){.stack{bottom:176px}}
