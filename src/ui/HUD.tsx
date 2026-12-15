@@ -6,6 +6,7 @@ import {HOUSES, PATHS, STREAM, POND, height, WATER_Y, streamDist, LANDMARKS, CHE
 import {NAMES} from '../scenes/meta'
 import {NOTES} from '../content'
 
+const ACC: Array<{id: string; name: string; need?: string; ok: (st: any) => boolean}> = []
 const T: [string, number][] = [['Morning', .3], ['Afternoon', .55], ['Sunset', .73], ['Evening', .8], ['Night', .95]], W: Weather[] = ['sunny', 'cloudy', 'rainy', 'stormy', 'snowy', 'foggy'], QS: Quality[] = ['low', 'medium', 'high']
 const label = (t: number) => t < .22 ? 'Night' : t < .42 ? 'Morning' : t < .66 ? 'Afternoon' : t < .77 ? 'Sunset' : t < .85 ? 'Evening' : 'Night'
 const IC: Record<string, string> = {
@@ -104,8 +105,9 @@ export default function HUD() {
       <h4>Sound</h4><Slider n="Master" k="master" /><Slider n="Music" k="music" /><Slider n="Ambience" k="amb" /><Slider n="Effects" k="fx" />
       <h4>Graphics</h4><div className="row">{QS.map(q => <button key={q} className={s.quality === q ? 'on' : ''} onClick={() => s.set({quality: q})}>{q}</button>)}</div>
       <h4>Camera sensitivity</h4><input type="range" min=".5" max="2" step=".1" value={s.sens} onChange={e => s.set({sens: +e.target.value})} />
-<h4>Pudding's wardrobe</h4><div className="row">{ACC.map(a => { const ok = a.ok(s); return <button key={a.id} disabled={!ok} className={s.worn === a.id ? 'on' : ''} title={ok ? '' : 'Unlock: ' + a.need} onClick={() => s.set({worn: a.id})}>{a.name}{!ok && ' \u00b7 ' + a.need}</button> })}</div>
-<h4>Emotes</h4><div className="row"><button onClick={() => { doEmote('wave'); s.set({menu: false}) }}>Wave (1)</button><button onClick={() => { doEmote('dance'); s.set({menu: false}) }}>Dance (2)</button></div>
+      <h4>Pudding's wardrobe</h4><div className="row">{ACC.map(a => { const ok = a.ok(s); return <button key={a.id} disabled={!ok} className={s.worn === a.id ? 'on' : ''} title={ok ? '' : 'Unlock: ' + a.need} onClick={() => s.set({worn: a.id})}>{a.name}{!ok && ' \u00b7 ' + a.need}</button> })}</div>
+      <h4>Emotes</h4><div className="row"><button onClick={() => { doEmote('wave'); s.set({menu: false}) }}>Wave (1)</button><button onClick={() => { doEmote('dance'); s.set({menu: false}) }}>Dance (2)</button></div>
+    </div>}
     {s.line && <div className="panel speech"><div className="who">{s.who}{s.who === 'Pudding' && <em>{s.mood}</em>}</div>{s.line}</div>}
     {n && s.fade === 'none' && !s.letter && <div className="panel prompt"><b>{n.name}</b><span>{n.desc}</span>
       {can ? <div className="keys">{!isTouch && <><span><kbd>E</kbd>{n.label || 'Enter'}</span>{n.act2 && <span><kbd>F</kbd>{n.label2 || 'Do'}</span>}{n.name === 'Pudding' && <><span><kbd>R</kbd>Ball</span><span><kbd>T</kbd>Treat</span></>}</>}</div> : <em>Sealed — not built yet</em>}</div>}
