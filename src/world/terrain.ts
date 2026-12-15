@@ -1,4 +1,5 @@
 import {useStore, Q} from '../store'
+import {GROUND, COLL} from '../scenes/meta'
 import {rand, ss, fbm, polyDist} from '../math'
 export {rand}
 
@@ -25,12 +26,12 @@ export const height = (x: number, z: number) => {
 // ---- houses ----------------------------------------------------------------------------------------------------
 export type Kind = 'date' | 'comfort' | 'play' | 'little' | 'home' | 'dream'
 export const HOUSES = [
-  {name: 'Date House', kind: 'date' as Kind, desc: 'Enter a world of beautiful dates and adventures.', to: 'paris' as const, color: '#b5534a', glow: '#ff9aa8', style: 'vortex' as const},
+  {name: 'Date House', kind: 'date' as Kind, desc: 'Enter a world of beautiful dates and adventures.', to: 'datehub' as const, color: '#b5534a', glow: '#ff9aa8', style: 'vortex' as const},
   {name: 'Comfort House', kind: 'comfort' as Kind, desc: 'A quiet, warm place to rest and read.', to: 'comfort' as const, color: '#8a6a3d', glow: '#ffc27a', style: 'bloom' as const},
-  {name: 'Playhouse', kind: 'play' as Kind, desc: 'Catch fireflies in a moonlit garden. More games soon.', to: 'fireflies' as const, color: '#2e8b6a', glow: '#7fe3c0', style: 'warp' as const},
-  {name: 'Little Things House', kind: 'little' as Kind, desc: 'Letters, gifts and small surprises.', color: '#9a5f7a', glow: '#ff9ac8', style: 'bloom' as const},
-  {name: "Pudding's Home", kind: 'home' as Kind, desc: 'Where Pudding lives.', color: '#c28a3a', glow: '#ffd37a', style: 'bloom' as const},
-  {name: 'Dream Portal', kind: 'dream' as Kind, desc: 'Floating islands to discover.', color: '#4a5fa8', glow: '#9ab0ff', style: 'dissolve' as const},
+  {name: 'Playhouse', kind: 'play' as Kind, desc: 'A fairground of twelve games. Pick one and play.', to: 'playhub' as const, color: '#2e8b6a', glow: '#7fe3c0', style: 'warp' as const},
+  {name: 'Little Things House', kind: 'little' as Kind, desc: 'Letters, gifts and small surprises.', to: 'little' as const, color: '#9a5f7a', glow: '#ff9ac8', style: 'bloom' as const},
+  {name: "Pudding's Home", kind: 'home' as Kind, desc: 'Where Pudding lives.', to: 'home' as const, color: '#c28a3a', glow: '#ffd37a', style: 'bloom' as const},
+  {name: 'Dream Portal', kind: 'dream' as Kind, desc: 'Floating islands to discover.', to: 'dream' as const, color: '#4a5fa8', glow: '#9ab0ff', style: 'dissolve' as const},
 ].map((h, i) => { const a = i * Math.PI / 3 + .5; return {...h, a, x: Math.sin(a) * 13, z: -Math.cos(a) * 13, rot: Math.atan2(-Math.sin(a), Math.cos(a))} })
 
 // ---- paths (drawn into the terrain colours; also keeps grass/trees off them) ---------------------------------------
@@ -57,7 +58,7 @@ export const deck = (x: number, z: number) => {
 export const parisY = (x: number, z: number) => (Math.abs(x) < 6.2 && z < -47 && z > -66) ? Math.sin(Math.PI * (-47 - z) / 19) * 1.1 : 0
 export const blocked = (sc: string, x: number, z: number) => sc === 'paris' && ((z < -46.5 && z > -66.5 && Math.abs(x) > 6.4) || (Math.abs(x) > 8.0 && z < 21 && z > -44.5))
 export const gardenH = (x: number, z: number) => (fbm(x * .06 + 3, z * .06) - .45) * 3.2 * ss(4, 12, Math.hypot(x, z - 4)) - (Math.hypot(x + 10, z + 8) < 7 ? 1.6 * (1 - Math.hypot(x + 10, z + 8) / 7) : 0)
-export const groundAt = (x: number, z: number) => { const sc = useStore.getState().scene; return sc === 'world' ? Math.max(height(x, z), deck(x, z)) : sc === 'paris' ? parisY(x, z) : sc === 'fireflies' ? gardenH(x, z) : 0 }
+export const groundAt = (x: number, z: number, y = 1e9) => { const sc = useStore.getState().scene; if (sc === 'world') return Math.max(height(x, z), deck(x, z)); if (sc === 'paris') return parisY(x, z); if (sc === 'fireflies') return gardenH(x, z); const g = GROUND[sc]; return g ? g(x, z, y) : 0 }
 export const onBridge = (x: number, z: number) => deck(x, z) > -1e8
 
 // ---- scatter lists (deterministic) ---------------------------------------------------------------------------------
@@ -105,12 +106,12 @@ export const GEMS: number[][] = (() => {
 })()
 
 // ---- collision ---------------------------------------------------------------------------------------------------
-type C = {x: number; z: number; r: number}
+type C = {x: number; z: number; r: number; h?: number}
 const STATIC: C[] = (() => {
   const a: C[] = [{x: 0, z: 0, r: 3.1}, {x: BIGTREE.x, z: BIGTREE.z, r: 1.6}, {x: OBS.x, z: OBS.z, r: 3.6}]
-  HOUSES.forEach(h => { const c = Math.cos(h.rot), s = Math.sin(h.rot); for (const lx of [-1.5, 1.5]) a.push({x: h.x + lx * c, z: h.z - lx * s, r: 2.3}) })
+  HOUSES.forEach(h => { const c = Math.cos(h.rot), s = Math.sin(h.rot); for (const lx of [-1.5, 1.5]) a.push({x: h.x + lx * c, z: h.z - lx * s, r: 2.3, h: 6.5}) })
   BENCHES.forEach(b => a.push({x: b.x, z: b.z, r: .55}))
-  ROCKS.forEach(r => { if (r.s > .9) a.push({x: r.x, z: r.z, r: r.s * .8}) })
+  ROCKS.forEach(r => { if (r.s > .9) a.push({x: r.x, z: r.z, r: r.s * .8, h: r.s * 1.2}) })
   return a
 })()
 export const collide = (p: {x: number; z: number}, rad: number) => {
@@ -125,8 +126,10 @@ export const WATER_Y = (() => { let s = 0; for (let i = 0; i < 16; i++) { const 
 
 // Comfort House furniture (axis-aligned boxes) so you can't walk through the sofa, table, shelf or hearth.
 const ROOM = [[-1.9, 1.35, 1.9, 2.65], [-.85, -.35, .85, .55], [5.85, -3.1, 7, 2.2], [-2.3, -5, 2.3, -3.3], [-4.4, -1.8, -3, -.2]]
-export const collideRoom = (p: {x: number; z: number}, r: number) => {
-  for (const [x0, z0, x1, z1] of ROOM) {
+COLL.comfort = () => ROOM
+export const collideScene = (sc: string, p: {x: number; z: number}, r: number) => {
+  const f = COLL[sc]; if (!f) return
+  for (const [x0, z0, x1, z1] of f()) {
     const cx = Math.min(x1, Math.max(x0, p.x)), cz = Math.min(z1, Math.max(z0, p.z)), dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz)
     if (d < r) { if (d > 1e-4) { p.x = cx + dx / d * r; p.z = cz + dz / d * r } else { p.z = z0 - r } }
   }
@@ -135,3 +138,16 @@ export const LANDMARKS = [
   {name: 'Secret Garden', x: SECRET.x, z: SECRET.z}, {name: 'Observatory', x: OBS.x, z: OBS.z}, {name: 'Waterfall', x: -46, z: -34},
   {name: 'Lily Pond', x: POND.x, z: POND.z}, {name: 'Heart Tree', x: BIGTREE.x, z: BIGTREE.z}, {name: 'Old Bridge', x: BRIDGE.x, z: BRIDGE.z},
 ]
+
+// Camera occlusion: if a house/tree/rock sits between the player's head and the camera, pull the camera in front of it.
+export const occlude = (from: {x: number; y: number; z: number}, to: {x: number; y: number; z: number}) => {
+  const dx = to.x - from.x, dz = to.z - from.z, L2 = dx * dx + dz * dz; if (L2 < 1e-4) return
+  const T = treePts(Q[useStore.getState().quality].trees); let tmin = 1
+  const test = (c: C, r: number, top: number) => {
+    const fx = from.x - c.x, fz = from.z - c.z, a = L2, b = 2 * (fx * dx + fz * dz), cc = fx * fx + fz * fz - r * r, D = b * b - 4 * a * cc
+    if (D <= 0) return; const t = (-b - Math.sqrt(D)) / (2 * a); if (t > 0 && t < tmin && from.y + (to.y - from.y) * t < top) tmin = t
+  }
+  for (const c of STATIC) if (c.h) test(c, c.r, c.h + (height(c.x, c.z)))
+  for (const t of T) if (Math.abs(t.x - from.x) < 14 && Math.abs(t.z - from.z) < 14) test({x: t.x, z: t.z, r: .5 * t.s}, .5 * t.s, height(t.x, t.z) + 6)
+  if (tmin < 1) { const k = Math.max(.12, tmin - .06); to.x = from.x + dx * k; to.y = from.y + (to.y - from.y) * k; to.z = from.z + dz * k }
+}

@@ -9,7 +9,7 @@ import {makeWater, surface, windify} from '../fx'
 import {glowTex, tiled} from '../tex'
 import {sfx} from '../audio'
 import {addColors, lumpy} from './Flora'
-import {P} from '../styleGuide'
+import Portal from './Portal'
 
 // ---- shared night-glow points (lanterns, windows, etc.) ----------------------------------------------------------------
 export function Glows({pts, size = 4, color = '#ffb860', max = .9}: {pts: number[][]; size?: number; color?: string; max?: number}) {
@@ -225,4 +225,15 @@ export function SecretGarden() {
       <mesh position={[0, 1, 0]} castShadow material={stone}><cylinderGeometry args={[.9, .4, .25, 18]} /></mesh>
     </group>
   </>
+}
+
+// ---- hidden cave entrance on the waterfall hill ------------------------------------------------------------------------------------------------
+export function CaveEntrance() {
+  const x = -52, z = -24, y = height(x, z), rot = Math.atan2(-x, -z), rock = useMemo(() => { const t = tiled('stone', 2, 2), m = new MeshStandardMaterial({color: '#8a867c', map: t.map, bumpMap: t.bump, bumpScale: 4, roughness: .95}); surface(m); return m }, [])
+  return <group position={[x, y, z]} rotation={[0, rot, 0]}>
+    {[-1, 1].map(s => <mesh key={s} position={[s * 2.1, 1.6, 0]} scale={[1, 1.5, .9]} castShadow receiveShadow material={rock}><dodecahedronGeometry args={[1.5, 0]} /></mesh>)}
+    <mesh position={[0, 3.4, 0]} scale={[1.8, .8, .9]} castShadow material={rock}><dodecahedronGeometry args={[1.5, 0]} /></mesh>
+    <mesh position={[0, 1.4, -.5]}><boxGeometry args={[2.6, 2.8, .4]} /><meshBasicMaterial color="#04060a" /></mesh>
+    <group position={[0, 0, .1]}><Portal info={{name: 'Hidden cave', desc: 'A cool breath of air drifts out.', to: 'cave'}} color="#6ad0ff" style="dissolve" w={.9} h={2.2} /></group>
+  </group>
 }

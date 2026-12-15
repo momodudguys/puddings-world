@@ -135,7 +135,7 @@ function LittleHouse({h}: {h: H}) {
     <mesh position={[2.7, 1.45, 2.7]} castShadow material={mat('plaster', '#c25a6e')}><boxGeometry args={[.5, .3, .32]} /></mesh>
     {[-1, 1].flatMap(s => Array.from({length: 5}, (_, i) => <mesh key={s + '_' + i} position={[s * (1.4 + i * .5), .35, 3.3]} castShadow material={mat('planks', '#f2e8da', 1, 1, 1)}><boxGeometry args={[.1, .7, .06]} /></mesh>))}
     {[-1, 1].flatMap(s => Array.from({length: 4}, (_, i) => <mesh key={'f' + s + i} position={[s * (1.1 + i * .6), .72, 3.3]}><sphereGeometry args={[.12, 8, 6]} /><meshStandardMaterial color={['#ff9ac8', '#f3c56b', '#f4efe2', '#b98aee'][i]} roughness={.6} /></mesh>))}
-    <group position={[0, 0, 1.85]}><Portal info={{name: h.name, desc: h.desc}} color={h.glow} style={h.style} /></group>
+    <group position={[0, 0, 1.85]}><Portal info={{name: h.name, desc: h.desc, to: h.to}} color={h.glow} style={h.style} /></group>
   </>
 }
 // ---- 5 Pudding's Home: grass-roofed dome ----------------------------------------------------------------------------------------------
@@ -151,7 +151,7 @@ function HomeHouse({h}: {h: H}) {
     {[-1.5, 1.5].map(x => <mesh key={'r' + x} position={[x, 1.6, 2.22 - Math.abs(x) * .25]} rotation={[Math.PI / 2, x * .22, 0]} material={mat('planks', '#6b4a2f', 1, 1, 1)}><torusGeometry args={[.47, .06, 6, 20]} /></mesh>)}
     <group position={[0, 0, 2.62]}><Door z={0} round color="#8a4a1a" /></group>
     {Array.from({length: 9}, (_, i) => { const a = i / 8 * Math.PI - Math.PI * .1, x = Math.cos(a + Math.PI) * 3.4, z = Math.sin(a) * 2.2 + 1; return <mesh key={i} position={[x * .9, .85, z + 1.2]}><sphereGeometry args={[.13, 8, 6]} /><meshStandardMaterial color={['#ffd36b', '#ff9a5a', '#f4efe2'][i % 3]} roughness={.6} /></mesh> })}
-    <group position={[0, 0, 2.7]}><Portal info={{name: h.name, desc: h.desc}} color={h.glow} style={h.style} w={.8} h={1.7} /></group>
+    <group position={[0, 0, 2.7]}><Portal info={{name: h.name, desc: h.desc, to: h.to}} color={h.glow} style={h.style} w={.8} h={1.7} /></group>
   </>
 }
 // ---- 6 Dream Portal: mossy stone gate with floating crystals ------------------------------------------------------------------------------
@@ -167,7 +167,7 @@ function DreamGate({h}: {h: H}) {
     {[0, 1, 2].map(i => <mesh key={i} position={[0, .08 + i * .1, 1.2 + (2 - i) * .55]} receiveShadow material={stone}><boxGeometry args={[3.2 - i * .3, .16, .6]} /></mesh>)}
     <group ref={g}>{[[-2.8, 0], [2.8, 1.5], [-3.6, 3], [3.7, 4.5]].map(([x, p], i) => <mesh key={i} position={[x, 3.4, 1 + i * .3]} material={cr} scale={[.5, .85, .5]}><octahedronGeometry args={[.6]} /></mesh>)}</group>
     <mesh position={[0, .03, 1.6]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[2.5, 2.65, 48]} /><meshBasicMaterial color="#9ab0ff" transparent opacity={.35} /></mesh>
-    <group position={[0, .3, .1]}><Portal info={{name: h.name, desc: h.desc}} color={h.glow} style={h.style} w={1.35} h={3.4} /></group>
+    <group position={[0, .3, .1]}><Portal info={{name: h.name, desc: h.desc, to: h.to}} color={h.glow} style={h.style} w={1.35} h={3.4} /></group>
   </>
 }
 const KINDS = {date: DateHouse, comfort: ComfortHouse, play: PlayHouse, little: LittleHouse, home: HomeHouse, dream: DreamGate}
