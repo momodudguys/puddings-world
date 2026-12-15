@@ -2,7 +2,19 @@ import {useEffect, useMemo, useRef} from 'react'
 import {useFrame, useThree} from '@react-three/fiber'
 import {Group, MathUtils, MeshStandardMaterial, PerspectiveCamera, Vector3} from 'three'
 import {useStore, input, interact, interact2, cine, arrive, seat, env} from './store'
-import {groundAt, collide, height, WATER_Y, onBridge, streamDist, POND, STREAM, HOUSES, blocked, collideRoom, LANDMARKS} from './world/terrain'
+import {
+  groundAt,
+  collide,
+  height,
+  WATER_Y,
+  onBridge,
+  streamDist,
+  POND,
+  STREAM,
+  HOUSES,
+  blocked,
+  LANDMARKS,
+} from './world/terrain'
 import {damp} from './math'
 
 export const me = {pos: new Vector3(0, 0, 7), yaw: 0, speed: 0, emote: '' as '' | 'wave' | 'dance', emoteT: 0}
