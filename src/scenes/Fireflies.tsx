@@ -91,6 +91,6 @@ export default function Fireflies() {
     <points ref={ring} frustumCulled={false}><bufferGeometry><bufferAttribute attach="attributes-position" array={rp} count={30} itemSize={3} /></bufferGeometry><pointsMaterial map={glowTex} color="#fff3b0" size={.5} transparent opacity={.9} depthWrite={false} blending={AdditiveBlending} /></points>
     <group ref={net} visible={false}><mesh position={[0, 0, .5]}><torusGeometry args={[.4, .02, 6, 20]} /><meshStandardMaterial color="#d8c8a0" /></mesh><mesh position={[0, 0, .1]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[.015, .015, .8, 6]} /><meshStandardMaterial color="#6b4a2f" /></mesh>
       <mesh position={[0, 0, .5]} rotation={[0, Math.PI / 2, 0]}><circleGeometry args={[.4, 16]} /><meshBasicMaterial color="#dfe8ff" transparent opacity={.18} side={2} depthWrite={false} /></mesh></group>
-    <group position={[0, 0, 22]}><Portal info={{name: 'Return to the village', desc: 'Step back through to the main world.', to: 'world'}} color="#f3c56b" style="warp" /></group>
+    <group position={[0, 0, 22]}><Portal info={{name: 'Back to the Playhouse', desc: 'Pick another game.', to: 'playhub'}} color="#f3c56b" style="warp" /></group>
   </>
 }

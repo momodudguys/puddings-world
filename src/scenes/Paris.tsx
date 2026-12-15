@@ -228,7 +228,7 @@ function MetroGate() {
     <mesh castShadow material={green}><tubeGeometry args={[arc, 24, .07, 6, false]} /></mesh>
     <mesh position={[0, 4.15, 0]} material={green}><boxGeometry args={[1.6, .35, .08]} /></mesh>
     {[0, 1, 2].map(i => <mesh key={i} position={[0, .06 + i * .1, .9 + (2 - i) * .4]} receiveShadow><boxGeometry args={[3.2 - i * .4, .12, .5]} /><meshStandardMaterial color="#8a8478" roughness={.9} /></mesh>)}
-    <Portal info={{name: 'Return to the village', desc: 'Step back through to the main world.', to: 'world'}} color="#f3c56b" style="vortex" />
+    <Portal info={{name: 'Back to the Date House', desc: 'Pick another destination.', to: 'datehub'}} color="#f3c56b" style="vortex" />
   </group>
 }
 function PhotoSpot() {
