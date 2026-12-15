@@ -4,7 +4,6 @@ import {useStore, env, input, interact, interact2, isTouch, Weather, Quality, ci
 import {me, doEmote} from '../Player'
 import {HOUSES, PATHS, STREAM, POND, height, WATER_Y, streamDist, LANDMARKS, CHESTS, GEMS} from '../world/terrain'
 import {NAMES} from '../scenes/meta'
-import {ACC} from '../Pudding'
 import {NOTES} from '../content'
 
 const T: [string, number][] = [['Morning', .3], ['Afternoon', .55], ['Sunset', .73], ['Evening', .8], ['Night', .95]], W: Weather[] = ['sunny', 'cloudy', 'rainy', 'stormy', 'snowy', 'foggy'], QS: Quality[] = ['low', 'medium', 'high']
