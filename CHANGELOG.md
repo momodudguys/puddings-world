@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.3.0 — The rest of the world (all remaining destinations, games and companions)
+
+> Same honesty note as 0.2.0: I still cannot run `npm install` / `vite build` where I write this. Every file passes a syntax check and a stubbed type-check;
+> the terrain/paths/collision logic and the golf/bowling ball physics were **executed under Node** (e.g. 325 random golf shots: 0 left the course; holes are sinkable).
+> **Nothing has been seen rendering.** Treat 0.3.0 as "complete but untested": expect a first-run bug list and send me the console errors.
+
+### New files (add all of these)
+`src/scenes/meta.ts` (names, bounds, spawns, ground/collision registry) · `kit.tsx` (stage lighting, primitives, exits, sign-portals) · `helpers.tsx` (instancing, particles, terrain patch, fire, countdown, 2D ball physics) ·
+`hubs.tsx` · `dates1.tsx` · `dates2.tsx` · `games1.tsx` · `games2.tsx` · `games3.tsx` · `personal.tsx` · `index.tsx` (scene registry)
+
+### Modified
+`store.ts` (new saved state: game bests, trophies, crystals, wardrobe, home config, decorations, flowers, gifts, notes, treats) · `Player.tsx` (per-scene bounds/spawns, void respawn, input lock, R/T keys) · `Pudding.tsx` · `audio.ts` · `ui/HUD.tsx` · `ui.css` · `App.tsx` · `content.ts` · `world/terrain.ts` · `world/Props.tsx` · `world/House.tsx` · `scenes/World.tsx`, `Paris.tsx`, `Fireflies.tsx`
+
+### Date House → 3D destination terrace → 14 destinations
+A sunset terrace ringed by 14 physical portal arches. Paris, **Santorini** (cliffside village, blue domes, infinity pool), **Venice** (canals, walkable arched bridges, gondolas, dinner tables), **Rome** (piazza, fountain you can toss a coin into, colonnade), **Beach** (surf foam, palms, picnic, shells), **Stargazing hill** (real hill, Milky Way band, shooting stars, telescope, blankets), **Japanese garden** (walkable red bridge over a koi pond, torii, lanterns, blossoms, tea house), **Snowy cabin** (snowfall, fire pit, snowman), **Flower garden** (1,500 flowers, rose trellises, gazebo), **Rainy-day café** (real rain on the glass, counter, drinks), **Lakeside picnic** (dock, rowing boat, blanket), **Movie night** (shader-animated projector screen you can start/pause, bean bags), **Rooftop dinner** (city skyline with lit windows, candles), **Forest cabin** (pines, fire pit, hammock, light shafts). Each has seats, a photo spot and a small interaction; Paris/each returns to the terrace.
+
+### Playhouse fairground → 12 playable 3D games
+Ferris-wheel fairground with 12 portals. Every game has a start pad + 3-2-1 countdown, a gameplay loop, a completion message, a saved best score, a trophy in the journal and a return portal.
+**Fireflies** (net swing) · **Fishing** (cast → wait → bite window → reel, six fish with rarity, 60 s) · **Memory** (12 physical cards, flip animation, matching, move count) · **Treasure hunt** (Easy sparkle / Medium warmer-colder / Hard clue-only, 5 chests, 10 landmarks) · **Puzzle chamber** (turn statues to match the mural → door opens → repeat a light sequence on floor plates → chest) · **Bowling** (aim sweep → power sweep → 10-pin physics, 3 frames) · **Mini golf** (3 holes: straight, dogleg wall, bumpers) · **Footrace** (oval track, checkpoints, 3 AI runners with rubber-banding, 2 laps) · **Rhythm** (4 lanes D F J K or on-screen pads, synthesized drums, combo/accuracy) · **Cooking** (fetch → stir ×7 → pour → flip-timing → serve, 3 orders) · **Sky platforms** (static, rising and blinking platforms, 5 stars, void respawn) · **Hide & seek** (Pudding really hides in one of 8 spots; hints; 3 rounds).
+
+### Personal houses
+- **Pudding's Home** — living room, bedroom, kitchen, play area, garden with a door that opens. Change style of sofa/rug/table/bed/lamp/plant, 3 lighting moods, place up to 16 decorations anywhere, tuck Pudding into bed, fill the food bowl, throw a ball, wardrobe mirror.
+- **Little Things House** — writing desk (letters + pin your own note to the cork board; saved), Wall of Memories, Gift Room (4 gifts, opened state saved), Message Room, flower garden (plant/replant, saved), Surprise Chest that unlocks after every gift. **All text is in `src/content.ts`.**
+- **Dream Portal** — six floating islands; 14 crystals; bridges appear at 1/3/5/8/11 crystals; falling respawns you. Ruins, hidden garden, glow forest, waterfall isle, star observatory.
+- **Hidden cave** — new rock-arch entrance on the waterfall hill → glowing crystal cavern, underground pool, stalactites, a 4th treasure chest.
+
+### Pudding
+- **R** throws a ball — Pudding fetches it and brings it back. **T** gives a treat. Wardrobe (Menu): bow, scarf, glasses, flower, party hat, crown — unlocked by stars, photos, chests, trophies.
+- New **voice**: synthesized "mrrp/bwip" syllables whose pitch, speed and contour change with mood.
+
+### Camera
+- Houses, trees and rocks now **occlude** the camera correctly in the village (it pulls in front of anything between you and the camera).
+
+### Still not done (honest list)
+- **No GLB models.** I cannot author binary 3D model files here; everything is procedural geometry. If you supply GLBs I can wire in a loader.
+- **No physics engine library.** Ball games use a small custom 2D collision sim (tested above); movement/collisions elsewhere are custom.
+- Footrace is on foot (not karts). Dream islands are one scene, not separate scenes. Date destinations beyond Paris are smaller compositions than Paris (fewer fine details). No snow/wet accumulation inside the new destination scenes. Pudding's voice is synthesized, not recorded animal audio.
+- Visual polish pass (Stage 7) and real-device testing (Stage 8) are not possible from here — that is what the first-run bug list is for.
+
+---
+
 ## 0.2.0 — Visual & systems rebuild (Stages 1–4 of the brief + Comfort House)
 
 > Status honesty: this was written **without being able to run `npm install` / `vite build`** (no network in the authoring sandbox).
