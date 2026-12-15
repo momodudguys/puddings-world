@@ -3,11 +3,12 @@ import type {PointerEvent as PE, MouseEvent as ME, ReactNode} from 'react'
 import {useStore, env, input, interact, interact2, isTouch, Weather, Quality, cine} from '../store'
 import {me, doEmote} from '../Player'
 import {HOUSES, PATHS, STREAM, POND, height, WATER_Y, streamDist, LANDMARKS, CHESTS, GEMS} from '../world/terrain'
+import {NAMES} from '../scenes/meta'
+import {ACC} from '../Pudding'
 import {NOTES} from '../content'
 
 const T: [string, number][] = [['Morning', .3], ['Afternoon', .55], ['Sunset', .73], ['Evening', .8], ['Night', .95]], W: Weather[] = ['sunny', 'cloudy', 'rainy', 'stormy', 'snowy', 'foggy'], QS: Quality[] = ['low', 'medium', 'high']
 const label = (t: number) => t < .22 ? 'Night' : t < .42 ? 'Morning' : t < .66 ? 'Afternoon' : t < .77 ? 'Sunset' : t < .85 ? 'Evening' : 'Night'
-const PLACE = {world: 'Pudding’s Village', paris: 'Paris · Blue Hour', fireflies: 'Moonlit Garden', comfort: 'Comfort House'}
 const IC: Record<string, string> = {
   sun: 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 8a4 4 0 100 8 4 4 0 000-8',
   moon: 'M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z', cloud: 'M7 18a4 4 0 010-8 5 5 0 019.6-1A4.5 4.5 0 0117 18z',
@@ -67,13 +68,14 @@ function MapView() {
 }
 const WISH = ['Watch the sunset from the observatory.', 'Sit on a bench by the pond and see who swims by.', 'Find the secret garden behind the trees.', 'Wait for rain, then visit the Comfort House.', 'Try the telescope after dark.', 'Order a drink at the Paris café.', 'Follow the stream up to the waterfall.']
 function Journal() {
-  const s = useStore(), ach = [['First portal', s.visited.length > 0], ['Star collector', s.stars.length >= 12], ['Treasure hunter', s.chests.length >= 3], ['Shutterbug', s.photos >= 5], ['Firefly friend', s.bestFF >= 20], ['Secret keeper', s.notes.length >= NOTES.length], ['Explorer', LANDMARKS.every(l => s.seen.includes(l.name))]] as [string, boolean][]
+  const s = useStore(), ach = [['First portal', s.visited.length > 0], ['Star collector', s.stars.length >= 12], ['Treasure hunter', s.chests.length >= 3], ['Shutterbug', s.photos >= 5], ['Firefly friend', s.bestFF >= 20], ['Secret keeper', s.notes.length >= NOTES.length], ['Explorer', LANDMARKS.every(l => s.seen.includes(l.name))], ['Dreamer', s.crystals.length >= 14], ['Game night', s.trophies.length >= 6], ['Destination hopper', s.visited.filter(v => ['paris','santorini','venice','rome','beach','stargaze','japan','snowcabin','flowergarden','rainycafe','lakeside','movienight','rooftop','forestcabin'].includes(v)).length >= 5]] as [string, boolean][]
   const wish = WISH[Math.floor(Date.now() / 864e5) % WISH.length]
   return <Overlay title="Journal" onClose={() => s.set({panel: 'none'})} wide><div className="jgrid">
     <section><h4>Today’s idea</h4><p className="wish">{wish}</p><p className="small">Just an idea — nothing is ever timed or lost.</p></section>
-    <section><h4>Collection</h4><ul className="stat"><li><Ic n="star" s={16} /> Stars <b>{s.stars.length}/{GEMS.length}</b></li><li>Treasure chests <b>{s.chests.length}/{CHESTS.length}</b></li><li>Notes found <b>{s.notes.length}/{NOTES.length}</b></li><li>Photos taken <b>{s.photos}</b></li><li>Firefly best <b>{s.bestFF}/20</b></li></ul></section>
+    <section><h4>Collection</h4><ul className="stat"><li><Ic n="star" s={16} /> Stars <b>{s.stars.length}/{GEMS.length}</b></li><li>Treasure chests <b>{s.chests.length}/{CHESTS.length + 1}</b></li><li>Dream crystals <b>{s.crystals.length}/14</b></li><li>Treats given <b>{s.fed}</b></li><li>Notes found <b>{s.notes.length}/{NOTES.length}</b></li><li>Photos taken <b>{s.photos}</b></li><li>Firefly best <b>{s.bestFF}/20</b></li></ul></section>
     <section><h4>Discovered</h4><ul className="stat">{HOUSES.map(h => <li key={h.name} className={s.seen.includes(h.name) ? '' : 'dim'}>{s.seen.includes(h.name) ? h.name : '???'}{h.to && s.visited.includes(h.to) && <i> · visited</i>}</li>)}{LANDMARKS.map(l => <li key={l.name} className={s.seen.includes(l.name) ? '' : 'dim'}>{s.seen.includes(l.name) ? l.name : '???'}</li>)}</ul></section>
     <section><h4>Little notes</h4>{s.notes.length ? s.notes.map(i => <p key={i} className="note"><b>{NOTES[i].title}</b><br />{NOTES[i].text}</p>) : <p className="small">Look around the Comfort House…</p>}</section>
+    <section className="full"><h4>Games & trophies</h4><div className="chips">{s.trophies.length ? s.trophies.map(t => <span key={t} className="chip on">\u2605 {NAMES[t] || t}{s.best[t] !== undefined ? ' \u00b7 best ' + s.best[t] : ''}</span>) : <span className="small">Play a game in the Playhouse to earn trophies.</span>}</div></section>
     <section className="full"><h4>Achievements</h4><div className="chips">{ach.map(([n, ok]) => <span key={n} className={ok ? 'chip on' : 'chip'}>{ok ? '★ ' : ''}{n}</span>)}</div></section>
   </div></Overlay>
 }
@@ -87,8 +89,9 @@ export default function HUD() {
   useEffect(() => { const i = setInterval(() => { setT(label(env.t)); setNight(env.night > .5) }, 400); return () => clearInterval(i) }, [])
   const inWorld = s.scene === 'world', n = s.near, can = !!(n?.to || n?.act) && s.fade === 'none', cin = cine.on || s.fade !== 'none'
   return <div className={'hud' + (cin ? ' cin' : '')}>
-    <div className="panel top"><b>{PLACE[s.scene]}</b>{(inWorld || s.scene === 'comfort') && <><span><Ic n={night ? 'moon' : 'sun'} s={15} />{tl}</span><span><Ic n={wIc(s.weather, night)} s={15} />{s.weather}</span></>}
+    <div className="panel top"><b>{NAMES[s.scene] || s.scene}</b>{(inWorld || s.scene === 'comfort') && <><span><Ic n={night ? 'moon' : 'sun'} s={15} />{tl}</span><span><Ic n={wIc(s.weather, night)} s={15} />{s.weather}</span></>}
       {inWorld && <span><Ic n="star" s={15} />{s.stars.length}/{GEMS.length}</span>}
+      {s.gline && <span className="gl">{s.gline}</span>}
       {s.scene === 'fireflies' && <span>Fireflies {s.ff.caught}/20 · {s.ff.done ? 'done' : s.ff.left + 's'} · best {s.bestFF}</span>}
       {s.scene === 'paris' && <span><Ic n="cam" s={15} />{s.photos}</span>}</div>
     <div className="bar">
@@ -102,16 +105,16 @@ export default function HUD() {
       <h4>Sound</h4><Slider n="Master" k="master" /><Slider n="Music" k="music" /><Slider n="Ambience" k="amb" /><Slider n="Effects" k="fx" />
       <h4>Graphics</h4><div className="row">{QS.map(q => <button key={q} className={s.quality === q ? 'on' : ''} onClick={() => s.set({quality: q})}>{q}</button>)}</div>
       <h4>Camera sensitivity</h4><input type="range" min=".5" max="2" step=".1" value={s.sens} onChange={e => s.set({sens: +e.target.value})} />
+      <h4>Pudding's wardrobe</h4><div className="row">{ACC.map(a => { const ok = a.ok(s); return <button key={a.id} disabled={!ok} className={s.worn === a.id ? 'on' : ''} title={ok ? '' : 'Unlock: ' + a.need} onClick={() => s.set({worn: a.id})}>{a.name}{!ok && ' \u00b7 ' + a.need}</button> })}</div>
       <h4>Emotes</h4><div className="row"><button onClick={() => { doEmote('wave'); s.set({menu: false}) }}>Wave (1)</button><button onClick={() => { doEmote('dance'); s.set({menu: false}) }}>Dance (2)</button></div>
       <p className="small">{s.visited.length} places visited · progress saves automatically</p></div>}
-    <div className="stack">
     {s.line && <div className="panel speech"><div className="who">{s.who}{s.who === 'Pudding' && <em>{s.mood}</em>}</div>{s.line}</div>}
     {n && s.fade === 'none' && !s.letter && <div className="panel prompt"><b>{n.name}</b><span>{n.desc}</span>
-      {can ? <div className="keys">{!isTouch && <><span><kbd>E</kbd>{n.label || 'Enter'}</span>{n.act2 && <span><kbd>F</kbd>{n.label2 || 'Do'}</span>}</>}</div> : <em>Sealed — not built yet</em>}</div>}
-    </div>
+      {can ? <div className="keys">{!isTouch && <><span><kbd>E</kbd>{n.label || 'Enter'}</span>{n.act2 && <span><kbd>F</kbd>{n.label2 || 'Do'}</span>}{n.name === 'Pudding' && <><span><kbd>R</kbd>Ball</span><span><kbd>T</kbd>Treat</span></>}</>}</div> : <em>Sealed — not built yet</em>}</div>}
     {isTouch && <><Joystick /><button className="act jump" onPointerDown={() => { input.jump = true }} onPointerUp={() => { input.jump = false }} onPointerCancel={() => { input.jump = false }} onPointerLeave={() => { input.jump = false }}>Jump</button>
       {can && <button className="act enter" onPointerDown={interact}>{n?.label || 'Enter'}</button>}{can && n?.act2 && <button className="act second" onPointerDown={interact2}>{n.label2 || 'Do'}</button>}</>}
-    {!isTouch && <div className="hint">WASD move · Shift run · Space jump · drag to look · scroll to zoom · E interact · M map · J journal · Esc menu</div>}
+    {s.pads > 0 && <div className="rpads">{['D', 'F', 'J', 'K'].map((k, i) => <button key={k} onPointerDown={() => dispatchEvent(new CustomEvent('pw-pad', {detail: i}))}>{k}</button>)}</div>}
+    {!isTouch && <div className="hint">WASD move · Shift run · Space jump · drag to look · scroll to zoom · E interact · F second action · R ball · T treat · M map · J journal · Esc menu</div>}
     {s.panel === 'map' && <MapView />}{s.panel === 'journal' && <Journal />}<Letter />
     <div className="bars"><i /><i /></div><div className={'veil ' + s.fade + ' v-' + s.vstyle} />{s.flash > 0 && <div key={s.flash} className="photoflash" />}
   </div>
